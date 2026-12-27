@@ -73,9 +73,16 @@ merged as it stands: a new wheel or bundle is a shipped change, and the bot
 cannot bump `VERSION`, so the package job refuses it. Take the pins onto
 `dev` by hand — the bump, the changelog line, the row in
 `docs/THIRD-PARTY.md` — run the checks above plus `python
-scripts/check-licences.py`, which downloads the `manylinux_2_17` wheels the
-package will carry and fails on a dependency that has none, and close the
-bot's pull request as superseded once the release is out.
+scripts/check-licences.py`, and close the bot's pull request as superseded
+once the release is out.
+
+Everything the package carries is pinned in `backend/requirements.txt`, the
+packages Cadenza asks for and the ones they bring with them alike. The licence
+check downloads the wheels the package will carry and fails on a dependency
+that has no wheel for the platform, on one that is not pinned, and on one
+whose row in `docs/THIRD-PARTY.md` is missing or names another version. When
+an update makes a package start requiring something new, that is where it
+shows: pin it under the transitive heading and give it its row.
 
 ## Before opening a pull request
 

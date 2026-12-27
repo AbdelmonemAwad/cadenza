@@ -4,6 +4,54 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.12.2] - 2026-12-27
+
+### Security
+
+- **Vite 6.4.6 and react-router 7.18.8.** Vite 6.4.5's development server,
+  when exposed on the network, permitted remote code execution; react-router
+  below 7.18.5 had an unauthenticated denial of service through unbounded
+  route matching and a prototype pollution in its vendored deserialiser. Two
+  transitive development dependencies that `npm audit` flagged move as well:
+  nanoid 3.3.20 and semver 6.3.2. The audit of the lock file is clean.
+- One advisory stays open because no fix exists yet: Pillow's `ImageMath`
+  integer division (CVE-2026-137940), in every release up to the newest,
+  13.0.0. Cadenza imports `PIL.Image` in one file and never `ImageMath`, so
+  the affected code is not reachable from it.
+
+### Changed
+
+- **The backend group for December.** FastAPI 0.156.8 → 0.165.0, websockets
+  17.4, pydantic 2.14.4, pydantic-settings 2.16.3, SQLAlchemy 2.1.9, httpx
+  0.29.0, python-multipart 0.0.34; pytest 9.2.0, pytest-asyncio 1.5.0 and
+  ruff 0.17.6 for the suite. Five Dependabot pull requests proposed these
+  and could not merge as they stood; the set passes the whole suite and the
+  licence check. The image publish job moves to docker/login-action v4.
+  (#112)
+
+### Fixed
+
+- **The package builds again.** Every package build had been failing at its
+  first external download: the script fetched "the 9.0 branch" from the
+  floating `latest` release of BtbN's FFmpeg builds, which carries only the
+  branches upstream still maintains, and 9.0 had dropped out — the way 7.1
+  did in September. One exact archive is pinned now, FFmpeg n9.1 at commit
+  `b19b76de55` from the month-end release of 30 November 2026, and checked
+  against its sha256 on every build. Month-end releases are kept for two
+  years, so the pin holds until November 2028, and every build of a commit
+  carries the same FFmpeg. (#115)
+- **Everything the package carries is pinned, and the inventory is checked
+  against it.** The twenty-two libraries that the pinned ones bring with them
+  were left to the resolver, so they changed with the day of the build:
+  `docs/THIRD-PARTY.md` listed starlette 1.9.0 while 1.11.2 shipped, fourteen
+  rows in all named another version, and opentelemetry-api — which FastAPI
+  requires — had shipped for two releases without a row. Dependabot raises
+  alerts only for what a manifest names, so an advisory against any of them
+  would never have appeared. They are pinned in `backend/requirements.txt`
+  now, the inventory is brought to what ships, and the licence check fails
+  the build when the package would carry a wheel that is not pinned or that
+  the inventory does not list at that version. (#114)
+
 ## [2.12.1] - 2026-10-24
 
 ### Changed

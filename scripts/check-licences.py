@@ -14,6 +14,14 @@ So the licence of every distributed dependency is read from the wheel's own
 metadata, not inferred from its name, and anything copyleft that is not on the
 list below fails the build.
 
+The same wheels answer two more questions, and a no to either fails the build
+too. Is every one of them pinned in the requirements file? A dependency left
+to the resolver changes with the day of the build, and Dependabot raises
+alerts only for what a manifest names. And does docs/THIRD-PARTY.md list each
+one at the version the package will carry? That document calls itself the
+inventory of what is distributed; unchecked, it listed starlette 1.9.0 while
+1.11.2 shipped and had no row for opentelemetry-api at all.
+
     python scripts/check-licences.py [--requirements backend/requirements.txt]
 """
 from __future__ import annotations
@@ -37,6 +45,60 @@ ACCEPTED: dict[str, str] = {
     # Weak copyleft, and only a certificate bundle -- no code is combined.
     "certifi": "MPL-2.0",
 }
+
+# Resolved on a Windows host through an environment marker and absent from the
+# Linux payload: tzlocal asks for tzdata only where the operating system has no
+# zone database of its own. Neither pinned nor inventoried as shipped.
+HOST_ONLY = {"tzdata"}
+
+INVENTORY = Path(__file__).resolve().parent.parent / "docs" / "THIRD-PARTY.md"
+
+
+def canonical(name: str) -> str:
+    """PEP 503: pydantic_core, pydantic-core and Pydantic.Core are one name."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def pinned(requirements: Path) -> dict[str, str]:
+    """Every `name==version` line of a requirements file."""
+    pins: dict[str, str] = {}
+    for raw in requirements.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if m := re.match(r"([A-Za-z0-9_.\-]+)(?:\[[^\]]*\])?==([^\s;]+)", line):
+            pins[canonical(m.group(1))] = m.group(2)
+    return pins
+
+
+def documented(inventory: Path) -> dict[str, set[str]]:
+    """Every `| name | version |` row of the inventory's tables."""
+    rows: dict[str, set[str]] = {}
+    for line in inventory.read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"\|\s*([A-Za-z0-9_.\-]+)\s*\|\s*([0-9][^\s|]*)\s*\|", line):
+            rows.setdefault(canonical(m.group(1)), set()).add(m.group(2))
+    return rows
+
+
+def drift(carried: list[tuple[str, str]], pins: dict[str, str],
+          rows: dict[str, set[str]]) -> tuple[list[str], list[str]]:
+    """What the package would carry that is unpinned, and what the inventory
+    gets wrong about it. `carried` is (name, version) per resolved wheel."""
+    unpinned: list[str] = []
+    undocumented: list[str] = []
+    for name, version in carried:
+        key = canonical(name)
+        if key in HOST_ONLY:
+            continue
+        if key not in pins:
+            unpinned.append(f"{name} {version}")
+        listed = rows.get(key)
+        if not listed:
+            undocumented.append(f"{name} {version}: no row")
+        elif version not in listed:
+            undocumented.append(
+                f"{name}: the package carries {version}, the inventory lists "
+                f"{', '.join(sorted(listed))}")
+    return unpinned, undocumented
+
 
 _COPYLEFT = re.compile(
     r"\b(?:A?GPL|LGPL|MPL|EUPL|CDDL|EPL|OSL|SSPL)\b"
@@ -154,6 +216,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--requirements", default="backend/requirements.txt", type=Path)
     ap.add_argument("--json", action="store_true", help="emit the full inventory")
+    ap.add_argument("--inventory", default=INVENTORY, type=Path,
+                    help="the document whose rows must match what is carried")
     args = ap.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -214,6 +278,30 @@ def main() -> int:
         return 1
 
     print("no unaccepted copyleft dependencies")
+
+    if not args.inventory.is_file():
+        print(f"\ninventory not found: {args.inventory}", file=sys.stderr)
+        return 1
+    unpinned, undocumented = drift(
+        [(e["name"], e["version"]) for e in inventory],
+        pinned(args.requirements), documented(args.inventory))
+    if unpinned:
+        print("\ncame into the package unpinned:", file=sys.stderr)
+        for line in unpinned:
+            print(f"  {line}", file=sys.stderr)
+        print(f"\nPin it in {args.requirements.as_posix()} under the transitive "
+              "heading. Unpinned, it changes with the day of the build and "
+              "Dependabot never raises an alert for it.", file=sys.stderr)
+    if undocumented:
+        print(f"\n{args.inventory.name} does not match what the package carries:",
+              file=sys.stderr)
+        for line in undocumented:
+            print(f"  {line}", file=sys.stderr)
+        print("\nUpdate the row, or add one with the licence read from the "
+              "wheel (--json prints it).", file=sys.stderr)
+    if unpinned or undocumented:
+        return 1
+    print("every carried wheel is pinned and inventoried at its version")
     return 0
 
 

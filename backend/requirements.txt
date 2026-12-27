@@ -1,14 +1,14 @@
-fastapi==0.156.8
+fastapi==0.165.0
 # Not uvicorn[standard]: that extra pulls uvloop, httptools, watchfiles and
 # PyYAML, four compiled wheels the app never uses -- uvloop alone is the
 # largest package in the tree. websockets IS needed: jobs.py declares a
 # /jobs/stream websocket and the UI connects to it, so it is pinned directly.
 uvicorn==0.54.0
-websockets==17.3
+websockets==17.4
 h11==0.16.0
-pydantic==2.14.1
-pydantic-settings==2.16.1
-sqlalchemy==2.1.5
+pydantic==2.14.4
+pydantic-settings==2.16.3
+sqlalchemy==2.1.9
 aiosqlite==0.22.1
 greenlet==3.5.6
 
@@ -20,7 +20,7 @@ mutagen==1.48.1
 pyacoustid==1.3.1
 
 # --- http and providers ---
-httpx[http2]==0.28.1
+httpx[http2]==0.29.0
 httpcore==1.0.9
 tenacity==9.2.1
 
@@ -30,10 +30,42 @@ cryptography==50.0.2
 
 # --- scheduling and utilities ---
 apscheduler==3.11.3
-python-multipart==0.0.32
+python-multipart==0.0.34
 rapidfuzz==3.14.6
 # Unidecode is deliberately NOT here. It is GPL-2.0-or-later, this project is
 # MIT, and it was never imported anywhere in the codebase -- so it added a
 # copyleft component to everything we ship in exchange for nothing. Arabic and
 # Latin normalisation is done by app/core/dedup.py without it.
 pillow==13.0.0
+
+# --- everything the packages above bring with them ---
+# Pinned, like the rest. Left to the resolver these changed with the day of
+# the build: the licence inventory listed starlette 1.9.0 while the package
+# carried 1.11.2, opentelemetry-api shipped for two releases without a row,
+# and Dependabot raises alerts only for what a manifest names -- an advisory
+# against starlette, urllib3 or certifi would never have appeared.
+# scripts/check-licences.py fails the build when the package would carry a
+# wheel that is not pinned here, or that docs/THIRD-PARTY.md does not list at
+# this version.
+starlette==1.11.2
+anyio==4.16.0
+idna==3.22
+certifi==2026.11.20
+h2==4.4.1
+hpack==4.2.0
+hyperframe==6.2.1
+pydantic-core==2.50.5
+annotated-types==0.8.0
+annotated-doc==0.0.7
+typing-inspection==0.4.5
+typing-extensions==4.16.0
+opentelemetry-api==1.46.2
+click==8.5.1
+cffi==2.1.1
+pycparser==3.12
+python-dotenv==1.2.5
+tzlocal==5.4.5
+audioread==3.1.0
+requests==2.34.2
+charset-normalizer==3.5.3
+urllib3==2.8.1
