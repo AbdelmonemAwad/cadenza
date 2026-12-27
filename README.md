@@ -337,6 +337,13 @@ it did, including to a media server reading the same share.
 
 The dashboard's quick actions are previews only.
 
+Every page that starts a job follows it and shows what it did, in words: how
+many files changed, which ones, from what to what. The Jobs page shows the
+same for any job in the history. For enrichment the result also says *why* a
+track was not identified — no title tag to search by, nothing found, or
+candidates below the confidence threshold with the best guess shown — because
+each has a different remedy.
+
 After a real run, have your media server rescan the folder. In Plex, open the
 library's **⋯** menu and choose **Scan Library Files**; choose **Refresh All
 Metadata** as well if Plex should read the new tags and artwork, which it does

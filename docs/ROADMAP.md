@@ -205,6 +205,16 @@ that pass covered and what it turned up.
   the build twice, and everything the package carries is pinned, with the
   licence inventory checked against it on every build.
 
+### Results you can read — 2.13.0
+
+- A job's result is rendered in words and tables for every kind of job, on the
+  page that started it and on the Jobs page; raw JSON is no longer the
+  answer to "what did that do?".
+- Enrichment separates the three reasons a track goes unidentified and keeps
+  the best guess it turned down.
+- Arabic paths, sizes and file names keep their order in a right-to-left
+  interface.
+
 ---
 
 ## In progress
@@ -237,6 +247,26 @@ Open from that pass:
 ---
 
 ## Planned
+
+### Search hints for untagged files
+
+A file with no title tag can only be identified by its fingerprint: every
+name-based source returns at once when there is nothing to search by. The
+file's own name and folder usually say what it is (`Amr Diab/Aktar
+wa7ed/02.Aktar_Wahed_0.mp3`), and since organizing moves untagged files under
+`Unknown Artist`, the activity log is where the original folder survives. The
+`untagged` count that 2.13.0 reports is the measure of how much this is worth
+on a given library; the design waits for that number from a real one, and for
+the preview to show each proposal before anything is written.
+
+### Enrichment that remembers what it tried
+
+Tracks that could not be identified stay the least complete in the library,
+so every run asks about them first; with a limit smaller than their number, a
+run makes no progress on anything else. Recording when a track was last
+attempted and with what outcome lets a run take the never-tried first, and
+gives Library a filter for the tracks that need a person. It is the first
+change to need a schema migration since 2.2.0 introduced them.
 
 ### Multiple library folders
 

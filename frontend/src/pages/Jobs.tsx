@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
-import { useI18n } from '../i18n'
+import JobResult, { kindKey, type JobDetail } from '../components/JobResult'
+import { useI18n, type TranslationKey } from '../i18n'
 
 type Job = {
   id: number; kind: string; state: string; dry_run: boolean
@@ -16,13 +17,17 @@ type Task = {
 const STATE_TAG: Record<string, string> = {
   done: 'ok', failed: 'danger', running: 'blue', pending: '', cancelled: 'warn',
 }
+const STATE_KEYS: Record<string, TranslationKey> = {
+  done: 'result.stateDone', failed: 'result.stateFailed', running: 'result.stateRunning',
+  pending: 'result.statePending', cancelled: 'result.stateCancelled',
+}
 
 export default function Jobs() {
   const { t, d } = useI18n()
   const [jobs, setJobs] = useState<Job[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
   const [kinds, setKinds] = useState<string[]>([])
-  const [detail, setDetail] = useState<unknown>(null)
+  const [detail, setDetail] = useState<JobDetail | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({ name: '', job_kind: 'scan', cron: '0 3 * * *' })
@@ -92,7 +97,15 @@ export default function Jobs() {
   }
 
   const viewResult = (job: Job) =>
-    api.get(`/jobs/${job.id}`).then(setDetail).catch((e) => setMessage((e as Error).message))
+    api.get<JobDetail>(`/jobs/${job.id}`).then(setDetail)
+      .catch((e) => setMessage((e as Error).message))
+
+  // A readable name for each kind; one this build has no name for keeps its
+  // internal one rather than showing nothing.
+  const kindName = (kind: string) => {
+    const key = kindKey(kind)
+    return key ? t(key) : kind
+  }
 
   return (
     <>
@@ -111,7 +124,7 @@ export default function Jobs() {
             onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <select value={form.job_kind} style={{ width: 200 }}
             onChange={(e) => setForm({ ...form, job_kind: e.target.value })}>
-            {kinds.map((k) => <option key={k} value={k}>{k}</option>)}
+            {kinds.map((k) => <option key={k} value={k}>{kindName(k)}</option>)}
           </select>
           <input type="text" className="mono" placeholder="0 3 * * *" value={form.cron}
             style={{ maxWidth: 160 }}
@@ -136,7 +149,7 @@ export default function Jobs() {
             {tasks.map((task) => (
               <tr key={task.id}>
                 <td>{task.name}</td>
-                <td className="mono">{task.job_kind}</td>
+                <td title={task.job_kind}>{kindName(task.job_kind)}</td>
                 <td className="mono">{task.cron}</td>
                 <td className="muted">{d(task.last_run)}</td>
                 <td className="muted">{d(task.next_run)}</td>
@@ -181,8 +194,12 @@ export default function Jobs() {
             {jobs.map((job) => (
               <tr key={job.id}>
                 <td className="mono">{job.id}</td>
-                <td className="mono">{job.kind}</td>
-                <td><span className={`tag ${STATE_TAG[job.state] ?? ''}`}>{job.state}</span></td>
+                <td title={job.kind}>{kindName(job.kind)}</td>
+                <td>
+                  <span className={`tag ${STATE_TAG[job.state] ?? ''}`}>
+                    {STATE_KEYS[job.state] ? t(STATE_KEYS[job.state]) : job.state}
+                  </span>
+                </td>
                 <td>{job.total ? `${job.processed}/${job.total}` : '—'}</td>
                 <td>
                   <span className={`tag ${job.dry_run ? '' : 'warn'}`}>
@@ -196,7 +213,9 @@ export default function Jobs() {
                 <td className="muted" title={t('jobs.queuedAt', { when: d(job.created_at) })}>
                   {d(job.started_at)}
                 </td>
-                <td className="muted truncate" style={{ maxWidth: 240 }}>{job.message ?? ''}</td>
+                <td className="muted truncate" style={{ maxWidth: 240 }} title={job.message ?? ''}>
+                  <bdi>{job.message ?? ''}</bdi>
+                </td>
                 <td style={{ whiteSpace: 'nowrap' }}>
                   <button className="btn sm" onClick={() => viewResult(job)}>
                     {t('jobs.viewResult')}
@@ -221,13 +240,18 @@ export default function Jobs() {
       {detail !== null && (
         <div className="card" style={{ marginTop: 16 }}>
           <div style={{ display: 'flex' }}>
-            <h3 style={{ margin: 0 }}>{t('jobs.resultTitle')}</h3>
+            <h3 style={{ margin: 0 }}>
+              {t('jobs.resultTitle')} · {kindName(detail.kind)} #{detail.id}
+            </h3>
             <div className="spacer" />
             <button className="btn sm" onClick={() => setDetail(null)}>{t('app.close')}</button>
           </div>
-          <pre className="mono" style={{ maxHeight: 460, overflow: 'auto', direction: 'ltr' }}>
-            {JSON.stringify(detail, null, 2)}
-          </pre>
+          {/* This was the stored JSON, printed: a few hundred lines for an
+              enrichment, with the three numbers that matter somewhere inside.
+              The JSON is still there, behind "Raw result". */}
+          <div style={{ marginTop: 10 }}>
+            <JobResult job={detail} />
+          </div>
         </div>
       )}
     </>

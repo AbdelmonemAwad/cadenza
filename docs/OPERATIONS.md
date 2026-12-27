@@ -204,6 +204,25 @@ previews only and say so. A media server reading the same share sees the result
 of a real run after it rescans the folder; README's "Preview, then apply"
 section has the Plex steps.
 
+### Reading a result
+
+Library, Duplicates, Organize and Convert each follow the job they queued and
+render its result where it was started; the Jobs page renders the result of
+any job in the history, with the stored JSON behind "Raw result". A failed
+job's reason is its `message`.
+
+An enrichment result counts `applied`, `unmatched`, `skipped` and `failed`,
+and splits `unmatched` by cause in `unmatched_reasons`:
+
+| `reason_code` | What happened | What helps |
+|---|---|---|
+| `untagged` | The file has no title tag, so no source could be asked by name, and its fingerprint is not one AcoustID knows | Tag the title and artist from Library → Inspect, then enrich again |
+| `not_found` | It was asked for by name and no source returned a candidate | Correct a misspelt title or artist |
+| `low_confidence` | Candidates came back, below the minimum confidence | The item's `best_guess` (title, artist, album, year) and `confidence` are kept: if the guesses look right, lower the minimum confidence and preview again |
+
+`hint_code: "acoustid_key"` accompanies the `hint` sentence when most tracks
+went unmatched and no AcoustID key is configured.
+
 Most API endpoints carry their own `dry_run` field defaulting to `true` and pass
 it explicitly. `dry_run_default` is what applies when the flag is omitted, which
 happens in exactly three places: `POST /api/v1/jobs` without `dry_run`, the

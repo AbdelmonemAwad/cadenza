@@ -94,12 +94,20 @@ export function subscribeJobs(onEvent: (e: JobEvent) => void): () => void {
   return () => { closed = true; ws?.close() }
 }
 
+/** Wraps a short left-to-right fragment -- a size, a version -- in a
+    directional isolate (U+2066 … U+2069). Inside an Arabic sentence "2.0 KB"
+    is otherwise laid out as "KB 2.0": the digits and the unit are separate
+    runs, and a right-to-left line places the first of them on the right. */
+export function ltr(text: string): string {
+  return `\u2066${text}\u2069`
+}
+
 export function humanBytes(n: number | null | undefined): string {
-  if (!n) return '0 B'
+  if (!n) return ltr('0 B')
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
   let v = n, i = 0
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++ }
-  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`
+  return ltr(`${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`)
 }
 
 export function humanDuration(s: number | null | undefined): string {

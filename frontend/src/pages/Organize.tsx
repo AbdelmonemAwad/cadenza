@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import FolderPicker from '../components/FolderPicker'
+import PathText from '../components/PathText'
 import { useI18n } from '../i18n'
 
 type Templates = {
@@ -15,7 +16,7 @@ type OrganizeResult = {
 }
 type JobRow = {
   id: number; state: string; dry_run: boolean
-  result: OrganizeResult | null; error: string | null
+  result: OrganizeResult | null; message: string | null
 }
 
 const SHOWN = 300
@@ -156,7 +157,7 @@ export default function Organize() {
 
       {job && finished && job.state !== 'done' && (
         <div className="card">
-          <div className="banner danger">{job.error ?? job.state}</div>
+          <div className="banner danger">{job.message ?? job.state}</div>
         </div>
       )}
 
@@ -194,8 +195,8 @@ export default function Organize() {
                 <tbody>
                   {result.preview.slice(0, SHOWN).map((row) => (
                     <tr key={row.track_id}>
-                      <td className="mono truncate" title={row.from} style={{ direction: 'ltr' }}>{row.from}</td>
-                      <td className="mono truncate" title={row.to} style={{ direction: 'ltr' }}>{row.to}</td>
+                      <td className="mono truncate" title={row.from} style={{ direction: 'ltr' }}><PathText value={row.from} /></td>
+                      <td className="mono truncate" title={row.to} style={{ direction: 'ltr' }}><PathText value={row.to} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -219,7 +220,7 @@ export default function Organize() {
               <tbody>
                 {result.not_planned.slice(0, SHOWN).map((row) => (
                   <tr key={row.track_id}>
-                    <td className="mono truncate" title={row.path} style={{ direction: 'ltr' }}>{row.path}</td>
+                    <td className="mono truncate" title={row.path} style={{ direction: 'ltr' }}><PathText value={row.path} /></td>
                     <td className="muted">{row.reason ?? '—'}</td>
                   </tr>
                 ))}

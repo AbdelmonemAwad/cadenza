@@ -38,6 +38,17 @@ class EnrichResult:
     error: str | None = None
     unmatched: bool = False
     reason: str | None = None
+    # Why it was unmatched, as one of three situations with three different
+    # remedies. Every one of them used to read "no confident match (0.00 <
+    # 0.55)", 235 times in one run:
+    #   untagged        no title tag, so no source could be asked by name, and
+    #                   the fingerprint is not one AcoustID knows
+    #   not_found       it was asked for by name and nothing came back
+    #   low_confidence  candidates came back, below the threshold
+    reason_code: str | None = None
+    # For low_confidence only: what the best candidate said, so the user can
+    # judge it. Without it there is no telling a near miss at 0.52 from noise.
+    best_guess: dict | None = None
 
 
 class EnrichmentService:
@@ -81,9 +92,29 @@ class EnrichmentService:
 
         if merged.overall_confidence < min_confidence:
             result.unmatched = True
+            # Lyrics are looked up separately and identify nothing, so a hit
+            # there does not count as a candidate.
+            candidates = sum(n for source, n in merged.candidates_by_source.items()
+                             if source != "lrclib")
+            if merged.overall_confidence == 0 and candidates == 0:
+                if not track.title:
+                    result.reason_code = "untagged"
+                    result.reason = (
+                        "nothing to search by: the file has no title tag, and "
+                        "its fingerprint is not one AcoustID knows; nothing was "
+                        "changed")
+                else:
+                    result.reason_code = "not_found"
+                    result.reason = ("no source returned a candidate for these "
+                                     "tags; nothing was changed")
+                return result
+            result.reason_code = "low_confidence"
             result.reason = (f"no confident match "
                              f"({merged.overall_confidence:.2f} < {min_confidence:.2f}); "
                              "nothing was changed")
+            guess = {name: getattr(merged.metadata, name, None)
+                     for name in ("title", "artist", "album", "year")}
+            result.best_guess = {k: v for k, v in guess.items() if v} or None
             return result
 
         current: TagSet = read_tags(path)

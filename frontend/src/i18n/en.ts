@@ -97,6 +97,10 @@ const en = {
     enrichMinConfidence: 'Minimum confidence',
     enrichPreview: 'Preview',
     enrichApply: 'Enrich',
+    enrichRescanNote:
+      'The tags, artwork and lyrics are in the files now. A media server reading the same '
+      + 'share shows them after it rescans — in Plex: Scan Library Files, then Refresh '
+      + 'All Metadata.',
     enrichConfirm:
       'Write metadata to up to {count} files? Tags, artwork and lyrics are written as set ' +
       'in Settings, and every write is recorded in the activity log.',
@@ -140,8 +144,8 @@ const en = {
       'No file is ever deleted. Flagged copies move to the quarantine folder and can be '
       + 'restored from the Quarantine page during the retention period.',
     analysisStarted: 'Analysis started — the table refreshes when it finishes.',
-    previewStarted: 'Preview started — check the job result.',
-    applyStarted: 'Moving duplicates to quarantine.',
+    previewStarted: 'Preview started — the result appears below.',
+    applyStarted: 'Moving duplicates to quarantine — the result appears below.',
     confirmApply:
       'Every copy marked "quarantine" will be moved to the quarantine folder. '
       + 'Nothing is permanently deleted. Continue?',
@@ -445,6 +449,93 @@ const en = {
     runQueued: 'Queued as job #{id}.',
     deleted: 'Scheduled task deleted.',
     queuedAt: 'Queued {when}',
+  },
+
+  result: {
+    kindScan: 'Scan',
+    kindFingerprint: 'Fingerprinting',
+    kindDedupAnalyze: 'Duplicate analysis',
+    kindDedupApply: 'Quarantine duplicates',
+    kindEnrich: 'Metadata enrichment',
+    kindOrganize: 'Organize',
+    kindCleanup: 'Tidy up',
+    kindConvert: 'Conversion',
+    kindPurge: 'Quarantine purge',
+    stateDone: 'done',
+    stateFailed: 'failed',
+    stateRunning: 'running',
+    statePending: 'queued',
+    stateCancelled: 'stopped',
+    queued: 'Job #{id} is waiting behind another job.',
+    running: 'Job #{id} is running — {done} of {total}. The result appears here when it finishes.',
+    runningNoTotal: 'Job #{id} is running. The result appears here when it finishes.',
+    failed: 'The job failed: {error}',
+    cancelled: 'The job was stopped before it finished. What it had done is kept.',
+    stopped: 'Stopped before the end; what was done is kept.',
+    previewNote: 'A preview: nothing was written.',
+    noResult: 'This job recorded no result.',
+    showRaw: 'Raw result',
+    first: 'Showing the first {count}.',
+    pathsUnder: 'Paths are shown inside',
+    errorsTitle: 'Errors',
+    failedCount: '{count} failed',
+    scanFound: '{count} files found',
+    scanAdded: '{count} new',
+    scanUpdated: '{count} updated',
+    scanUnchanged: '{count} unchanged',
+    scanMissing: '{count} no longer on disk',
+    scanCorrupt: '{count} unreadable',
+    scanFollowUp: 'Fingerprinting continues as job #{id}.',
+    fpCandidates: '{count} files needed a fingerprint',
+    fpComputed: '{count} done',
+    daGroups: '{count} duplicate groups',
+    daFiles: '{count} duplicate files',
+    daReclaim: '{size} reclaimable',
+    daScanned: '{count} tracks compared',
+    dqWould: '{count} files would move to quarantine',
+    dqMoved: '{count} files moved to quarantine',
+    dqWouldFree: '{size} would be freed',
+    dqFreed: '{size} freed',
+    dqRestore: 'They can be restored from the Quarantine page during the retention period.',
+    enWould: '{count} tracks would change',
+    enApplied: '{count} tracks updated',
+    enUnmatched: '{count} not identified',
+    enSkipped: '{count} had nothing to add',
+    hintAcoustid:
+      'Most of these could not be identified by name. A free AcoustID key identifies a '
+      + 'recording from its audio: add it under Settings → Provider API keys, then run '
+      + 'this again.',
+    enWhyTitle: 'Why tracks were not identified',
+    enUntagged: '{count} have no title tag and a fingerprint AcoustID does not know',
+    enUntaggedHelp:
+      'No source can be asked by name. On the Library page open the track with Inspect, '
+      + 'or tag it by hand, then enrich again.',
+    enNotFound: '{count} returned nothing from any source',
+    enNotFoundHelp:
+      'The tags may be misspelt, or the release is not catalogued. A corrected title or '
+      + 'artist usually finds it.',
+    enLowConfidence: '{count} had candidates below the confidence threshold',
+    enLowConfidenceHelp:
+      'The best guess for each is listed below. If they look right, lower the minimum '
+      + 'confidence on the Library page and preview again.',
+    enChangesWould: 'What would change',
+    enChangesDone: 'What changed',
+    enUnmatchedTitle: 'Not identified',
+    colTrack: 'Track',
+    colChanges: 'Changes',
+    colConfidence: 'Confidence',
+    colWhy: 'Why',
+    colBestGuess: 'Best guess',
+    reasonUntagged: 'no title tag',
+    reasonNotFound: 'nothing found',
+    reasonLow: 'low confidence',
+    artwork: 'artwork {size}',
+    lyricsSynced: 'synced lyrics',
+    lyricsPlain: 'lyrics',
+    clWould: '{count} items would be tidied',
+    clRemoved: '{count} removed',
+    clQuarantined: '{count} moved to quarantine',
+    puItems: '{count} items in quarantine',
   },
 
   files: {
