@@ -197,6 +197,9 @@ that pass covered and what it turned up.
 - 2.12.1: the backend libraries on their current releases — FastAPI 0.156,
   SQLAlchemy 2.1, pydantic 2.14 among them — from Dependabot's first grouped
   run, shipped the way the contributing guide says.
+- 2.12.2: the December round — Vite 6.4.6 and react-router 7.18.8 for their
+  security fixes, the backend group, and a clean `npm audit`. One Pillow
+  advisory has no fix yet and does not reach the code Cadenza uses.
 
 ---
 

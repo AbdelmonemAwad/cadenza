@@ -150,12 +150,12 @@ code that merely uses it. Cadenza does not modify it. Licence text at
 
 | Package | Version | Licence | Used as |
 | --- | --- | --- | --- |
-| fastapi | 0.156.8 | MIT | imported (14 files under `backend/app`) |
-| sqlalchemy | 2.1.5 | MIT | imported (19 files) |
-| pydantic | 2.14.1 | MIT | imported (9 files) |
+| fastapi | 0.165.0 | MIT | imported (14 files under `backend/app`) |
+| sqlalchemy | 2.1.9 | MIT | imported (19 files) |
+| pydantic | 2.14.4 | MIT | imported (9 files) |
 | rapidfuzz | 3.14.6 | MIT | imported (5 files) |
-| httpx | 0.28.1 | BSD-3-Clause | imported (2 files); pinned with the `[http2]` extra |
-| pydantic-settings | 2.16.1 | MIT | imported (1 file) |
+| httpx | 0.29.0 | BSD-3-Clause | imported (2 files); pinned with the `[http2]` extra |
+| pydantic-settings | 2.16.3 | MIT | imported (1 file) |
 | pyacoustid | 1.3.1 | MIT | imported at `backend/app/core/fingerprint.py:63` |
 | tenacity | 9.2.1 | Apache-2.0 | imported (1 file) |
 | PyJWT | 2.15.1 | MIT | imported as `jwt` (1 file); pinned with the `[crypto]` extra |
@@ -167,19 +167,19 @@ code that merely uses it. Cadenza does not modify it. Licence text at
 | Package | Version | Licence | Loaded by |
 | --- | --- | --- | --- |
 | uvicorn | 0.54.0 | BSD-3-Clause | the entry point itself — `python -m uvicorn app.main:app` (`packaging/synology/scripts/start-stop-status:92`); pinned bare, not `uvicorn[standard]` |
-| websockets | 17.3 | BSD-3-Clause | uvicorn, to serve the `/jobs/stream` websocket declared at `backend/app/api/v1/jobs.py:83` |
+| websockets | 17.4 | BSD-3-Clause | uvicorn, to serve the `/jobs/stream` websocket declared at `backend/app/api/v1/jobs.py:83` |
 | h11 | 0.16.0 | MIT | uvicorn, for HTTP/1.1 |
 | aiosqlite | 0.22.1 | MIT | SQLAlchemy, via the `sqlite+aiosqlite:///` URL at `backend/app/config.py:139` |
 | greenlet | 3.5.6 | MIT | SQLAlchemy's async bridge |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause (licensee's choice) | PyJWT, for ES256 Apple Music token signing |
-| python-multipart | 0.0.32 | Apache-2.0 | starlette, for multipart form parsing |
+| python-multipart | 0.0.34 | Apache-2.0 | starlette, for multipart form parsing |
 
 ### Transitive dependencies
 
 | Package | Version | Licence | Comes in via |
 | --- | --- | --- | --- |
 | starlette | 1.9.0 | BSD-3-Clause | fastapi |
-| pydantic-core | 2.50.1 | MIT | pydantic |
+| pydantic-core | 2.50.5 | MIT | pydantic |
 | annotated-types | 0.8.0 | MIT | pydantic |
 | annotated-doc | 0.0.5 | MIT | fastapi |
 | typing-inspection | 0.4.4 | MIT | fastapi, pydantic, pydantic-settings |

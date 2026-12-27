@@ -4,6 +4,31 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.12.2] - 2026-12-27
+
+### Security
+
+- **Vite 6.4.6 and react-router 7.18.8.** Vite 6.4.5's development server,
+  when exposed on the network, permitted remote code execution; react-router
+  below 7.18.5 had an unauthenticated denial of service through unbounded
+  route matching and a prototype pollution in its vendored deserialiser. Two
+  transitive development dependencies that `npm audit` flagged move as well:
+  nanoid 3.3.20 and semver 6.3.2. The audit of the lock file is clean.
+- One advisory stays open because no fix exists yet: Pillow's `ImageMath`
+  integer division (CVE-2026-137940), in every release up to the newest,
+  13.0.0. Cadenza imports `PIL.Image` in one file and never `ImageMath`, so
+  the affected code is not reachable from it.
+
+### Changed
+
+- **The backend group for December.** FastAPI 0.156.8 → 0.165.0, websockets
+  17.4, pydantic 2.14.4, pydantic-settings 2.16.3, SQLAlchemy 2.1.9, httpx
+  0.29.0, python-multipart 0.0.34; pytest 9.2.0, pytest-asyncio 1.5.0 and
+  ruff 0.17.6 for the suite. Five Dependabot pull requests proposed these
+  and could not merge as they stood; the set passes the whole suite and the
+  licence check. The image publish job moves to docker/login-action v4.
+  (#112)
+
 ## [2.12.1] - 2026-10-24
 
 ### Changed
