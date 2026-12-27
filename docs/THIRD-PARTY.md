@@ -40,10 +40,10 @@ they are the ones that constrain how Cadenza may be distributed.
 | Component | Version | Licence | Copyleft | Used as |
 | --- | --- | --- | --- | --- |
 | mutagen | 1.48.1 | GPL-2.0-or-later | strong | **imported** |
-| ffmpeg | n9.0 (BtbN, linux64 lgpl-shared) | LGPL-3.0-or-later | weak | subprocess |
-| ffprobe | n9.0 (BtbN, linux64 lgpl-shared) | LGPL-3.0-or-later | weak | subprocess |
+| ffmpeg | n9.1 at `b19b76de55` (BtbN, linux64 lgpl-shared) | LGPL-3.0-or-later | weak | subprocess |
+| ffprobe | n9.1 at `b19b76de55` (BtbN, linux64 lgpl-shared) | LGPL-3.0-or-later | weak | subprocess |
 | fpcalc | 1.5.1 (chromaprint, linux-x86_64) | LGPL-2.1-only | weak | subprocess |
-| certifi | 2026.7.22 | MPL-2.0 | file-level | transitive |
+| certifi | 2026.11.20 | MPL-2.0 | file-level | transitive |
 
 ### mutagen 1.48.1 — GPL-2.0-or-later, imported
 
@@ -72,17 +72,22 @@ The pin was deleted. Arabic and Latin normalisation is done by
 `backend/app/core/dedup.py` without it. A comment in `requirements.txt` records
 why it is absent, so it is not innocently added back.
 
-### ffmpeg and ffprobe n9.0 — LGPL-3.0-or-later, subprocess
+### ffmpeg and ffprobe n9.1 — LGPL-3.0-or-later, subprocess
 
-Downloaded by `packaging/synology/build-native-payload.sh` from BtbN's
-`ffmpeg-n9.0-latest-linux64-lgpl-shared-9.0.tar.xz`. The binaries land in
+Downloaded by `packaging/synology/build-native-payload.sh` from BtbN's builds
+(`github.com/FFmpeg-Builds/FFmpeg-Builds`): the archive
+`ffmpeg-n9.1-7-gb19b76de55-linux64-lgpl-shared-9.1.tar.xz` of the release
+`autobuild-2026-11-30-12-45`, checked against its sha256. The binaries land in
 `STAGE/bin/`, the shared `libav*` objects in `STAGE/ffmpeg-lib/`.
 
-The branch is what is pinned (`FFMPEG_BRANCH` in that script), because BtbN's
-`latest` release carries only the release branches upstream still maintains and
-drops the rest without notice: the 7.1 build vanished in 2026 and every package
-build failed at the download until the pin moved. When the branch moves, the
-three mentions above move with it.
+One exact archive is pinned (`FFMPEG_RELEASE`, `FFMPEG_ASSET` and
+`FFMPEG_SHA256` in that script), so every build of a commit carries the same
+FFmpeg, built from commit `b19b76de55`. Until 2.12.2 the pin was to a branch of
+the floating `latest` release, which carries only the branches upstream still
+maintains: the 7.1 build vanished from it in 2026 and the 9.0 build a few
+months later, and both times every package build failed at the download until
+the pin moved. The last build of each month is kept for two years, so this pin
+holds until November 2028. When it moves, the mentions above move with it.
 
 Both are invoked only through `subprocess.run()`:
 
@@ -136,13 +141,13 @@ redistribution of the binary.
 Note that the MIT-licensed Python wrapper (`pyacoustid`) and this LGPL binary are
 distinct components with distinct licences.
 
-### certifi 2026.7.22 — MPL-2.0, transitive
+### certifi 2026.11.20 — MPL-2.0, transitive
 
 CA certificate bundle, pulled in by both `httpx` (`Requires-Dist: certifi`) and
 `requests` (`certifi>=2023.5.7`). MPL-2.0 is file-level copyleft: modifications
 to certifi's own files must be published under MPL, but it imposes nothing on
 code that merely uses it. Cadenza does not modify it. Licence text at
-`certifi-2026.7.22.dist-info/licenses/LICENSE`.
+`certifi-2026.11.20.dist-info/licenses/LICENSE`.
 
 ## Permissive components
 
@@ -170,48 +175,57 @@ code that merely uses it. Cadenza does not modify it. Licence text at
 | websockets | 17.4 | BSD-3-Clause | uvicorn, to serve the `/jobs/stream` websocket declared at `backend/app/api/v1/jobs.py:83` |
 | h11 | 0.16.0 | MIT | uvicorn, for HTTP/1.1 |
 | aiosqlite | 0.22.1 | MIT | SQLAlchemy, via the `sqlite+aiosqlite:///` URL at `backend/app/config.py:139` |
-| greenlet | 3.5.6 | MIT | SQLAlchemy's async bridge |
+| greenlet | 3.5.6 | MIT AND PSF-2.0 | SQLAlchemy's async bridge |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause (licensee's choice) | PyJWT, for ES256 Apple Music token signing |
 | python-multipart | 0.0.34 | Apache-2.0 | starlette, for multipart form parsing |
 
 ### Transitive dependencies
 
+Pinned in `backend/requirements.txt` under their own heading since 2.12.2, at
+the versions below. Before that they were left to the resolver, and this table
+recorded what one build had carried: by December 2026 fourteen of its rows
+named a version other than the one shipping, and opentelemetry-api, which
+FastAPI requires, had no row at all. `scripts/check-licences.py` now fails the
+build when the package would carry a wheel that is not pinned, or that has no
+row in this document at that version.
+
 | Package | Version | Licence | Comes in via |
 | --- | --- | --- | --- |
-| starlette | 1.9.0 | BSD-3-Clause | fastapi |
+| starlette | 1.11.2 | BSD-3-Clause | fastapi |
 | pydantic-core | 2.50.5 | MIT | pydantic |
 | annotated-types | 0.8.0 | MIT | pydantic |
-| annotated-doc | 0.0.5 | MIT | fastapi |
-| typing-inspection | 0.4.4 | MIT | fastapi, pydantic, pydantic-settings |
+| annotated-doc | 0.0.7 | MIT | fastapi |
+| opentelemetry-api | 1.46.2 | Apache-2.0 | fastapi. The API package alone: no SDK or exporter is installed, and Cadenza's own code never imports it |
+| typing-inspection | 0.4.5 | MIT | fastapi, pydantic, pydantic-settings |
 | typing-extensions | 4.16.0 | PSF-2.0 | fastapi |
-| anyio | 4.15.1 | MIT | starlette, httpx |
-| idna | 3.19 | BSD-3-Clause | httpx, anyio, requests |
+| anyio | 4.16.0 | MIT | starlette, httpx |
+| idna | 3.22 | BSD-3-Clause | httpx, anyio, requests |
 | httpcore | 1.0.9 | BSD-3-Clause | httpx; pinned since h11 0.16 needs it |
 | h2 | 4.4.1 | MIT | the `httpx[http2]` extra |
 | hpack | 4.2.0 | MIT | h2 |
-| hyperframe | 6.1.0 | MIT | h2 |
-| click | 8.4.2 | BSD-3-Clause | uvicorn |
-| cffi | 2.1.0 | MIT-0 | cryptography |
-| pycparser | 3.0 | BSD-3-Clause | cffi |
-| python-dotenv | 1.2.2 | BSD-3-Clause | pydantic-settings |
-| tzlocal | 5.4.4 | MIT | APScheduler |
+| hyperframe | 6.2.1 | MIT | h2 |
+| click | 8.5.1 | BSD-3-Clause | uvicorn |
+| cffi | 2.1.1 | MIT-0 | cryptography |
+| pycparser | 3.12 | BSD-3-Clause | cffi |
+| python-dotenv | 1.2.5 | BSD-3-Clause | pydantic-settings |
+| tzlocal | 5.4.5 | MIT | APScheduler |
 | audioread | 3.1.0 | MIT | pyacoustid |
 | requests | 2.34.2 | Apache-2.0 | pyacoustid |
-| charset-normalizer | 3.4.9 | MIT | requests |
-| urllib3 | 2.7.0 | MIT | requests |
+| charset-normalizer | 3.5.3 | MIT | requests |
+| urllib3 | 2.8.1 | MIT | requests |
 
 ## Resolved but not shipped
 
-These two appear when dependencies are resolved on a Windows host, because of
-environment markers. The payload is built for `manylinux_2_17_x86_64`, so
-neither is present in anything Cadenza distributes. They are listed only so the
+One package appears when dependencies are resolved on a Windows host, because
+of an environment marker. The payload is built for `manylinux_2_28_x86_64`, so
+it is not present in anything Cadenza distributes. It is listed only so the
 difference between a Windows `pip list` and this inventory is not mistaken for
-an omission.
+an omission, and it is the one name `scripts/check-licences.py` holds to
+neither a pin nor a row when run on Windows.
 
 | Package | Version | Licence | Why it is absent |
 | --- | --- | --- | --- |
-| colorama | 0.4.6 | BSD-3-Clause (inferred) | click requires it under `platform_system == "Windows"` |
-| tzdata | 2026.3 | Apache-2.0 | tzlocal requires it under `platform_system == "Windows"` |
+| tzdata | 2026.6 | Apache-2.0 | tzlocal requires it under `platform_system == "Windows"` |
 
 ## Why linkage matters
 
@@ -335,22 +349,16 @@ from the legacy free-text `License:` field to PEP 639 `License-Expression:`, so
 the source of each identifier varies and is worth recording:
 
 - **PEP 639 `License-Expression`** (an actual SPDX identifier, most reliable):
-  pydantic, pyacoustid, python-multipart, annotated-types, typing-extensions,
-  anyio, idna, httpcore, h2, hpack, click, cffi, tzlocal, audioread, urllib3.
-- **Legacy `License:` field carrying a valid SPDX string**: mutagen, certifi,
-  httpx, PyJWT, APScheduler, pillow, uvicorn, websockets, h11, greenlet,
-  cryptography, starlette, pydantic-core, python-dotenv, requests,
-  charset-normalizer, pydantic-settings, sqlalchemy, tzdata.
-- **Legacy `License:` field with free text, resolved by classifier**: tenacity
-  (`Apache 2.0`), Unidecode (`GPL`, versioned by the GPLv2+ classifier),
-  hyperframe (the full MIT text inline).
-- **Classifier only, no licence field at all**: fastapi, rapidfuzz, aiosqlite —
-  each carries `Classifier: License :: OSI Approved :: MIT License` and nothing
-  more.
-- **Inferred, not published as SPDX**: colorama carries only the
-  non-version-specific `Classifier: License :: OSI Approved :: BSD License`; the
-  BSD-3-Clause identifier is an inference. It is not shipped, so nothing turns
-  on it.
+  fastapi, starlette, pydantic, pydantic-core, pydantic-settings, sqlalchemy,
+  uvicorn, websockets, httpx, httpcore, h2, hpack, hyperframe, anyio, idna,
+  mutagen, pyacoustid, audioread, pillow, PyJWT, cryptography, cffi,
+  pycparser, tenacity, rapidfuzz, python-multipart, python-dotenv, click,
+  greenlet, tzlocal, urllib3, opentelemetry-api, annotated-types,
+  annotated-doc, typing-inspection, typing-extensions.
+- **Legacy `License:` field carrying a valid SPDX string**: APScheduler,
+  certifi, charset-normalizer, h11, requests, tzdata.
+- **Classifier only, no licence field at all**: aiosqlite, which carries
+  `Classifier: License :: OSI Approved :: MIT License` and nothing more.
 
 The three native binaries were identified from their upstream build definitions
 and licence files rather than from any packaged metadata, since they carry none:
@@ -360,8 +368,12 @@ at tag v1.5.1 for fpcalc.
 The `used as` classification was established by searching `backend/app` for
 import sites and by tracing `Requires-Dist` chains from the direct pins in
 `backend/requirements.txt`. "Direct pin" and "imported" are separate axes: a
-package can be pinned directly and never imported (Unidecode, uvicorn,
-websockets), and the bucketing above keeps them apart.
+package can be pinned directly and never imported (uvicorn, websockets), and
+the bucketing above keeps them apart.
 
-Regenerate this inventory whenever `backend/requirements.txt`, `FFMPEG_URL` or
-`FPCALC_URL` changes.
+Update this inventory whenever `backend/requirements.txt`, the FFmpeg pin or
+`FPCALC_URL` changes. For the wheels the version column is checked on every
+build: `scripts/check-licences.py` downloads what the package will carry and
+compares each wheel with its pin and with its row here, and
+`backend/tests/test_licence_inventory_guard.py` checks every pin against its
+row without a download.

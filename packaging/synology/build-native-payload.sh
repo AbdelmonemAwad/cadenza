@@ -46,16 +46,29 @@ PBS_URL="https://github.com/astral-sh/python-build-standalone/releases/download/
 # ffmpeg and ffprobe then load one copy of each .so. LD_LIBRARY_PATH is already
 # set by start-stop-status, so the cost of shared is one more directory on it.
 #
-# The branch is pinned, not the build: BtbN's `latest` release is rebuilt
-# daily and carries only the release branches upstream still maintains -- two
-# at a time, plus master -- and drops the rest without notice. The dated
-# autobuild-* releases are pruned after a few weeks, so they cannot be pinned
-# either. n7.1 vanished between July and September 2026 and every package
-# build failed at this download until the pin moved (issue #53). When it
-# happens again the failure below lists what BtbN offers that day, so the fix
-# is this line and the matching lines in docs/THIRD-PARTY.md.
-FFMPEG_BRANCH="${FFMPEG_BRANCH:-9.0}"
-FFMPEG_URL="${FFMPEG_URL:-https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n${FFMPEG_BRANCH}-latest-linux64-lgpl-shared-${FFMPEG_BRANCH}.tar.xz}"
+# One exact archive is pinned, with its digest -- not a branch of the floating
+# `latest` release. That release is rebuilt daily and carries only the two
+# release branches upstream still maintains, plus master; a branch that drops
+# out takes its download with it. n7.1 vanished that way between July and
+# September 2026 (issue #53) and n9.0 by December (issue #115), and each time
+# every package build failed here until someone moved the pin. A name that
+# floats also meant two builds of one commit never carried the same ffmpeg.
+#
+# The daily autobuild-* releases are pruned after fourteen days, but the last
+# build of each month is kept for two years ("Release Retention Policy" in the
+# builds repository's README), so a month-end release can be pinned. This one
+# stays until November 2028. To move it: pick a newer month-end release at
+# https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases (the repository BtbN
+# published under his own account until it moved to that organisation), take
+# its linux64 lgpl-shared archive for the newest release branch, and its
+# sha256 from the release's checksums.sha256 -- then the rows in
+# docs/THIRD-PARTY.md.
+FFMPEG_RELEASE="${FFMPEG_RELEASE:-autobuild-2026-11-30-12-45}"
+FFMPEG_ASSET="${FFMPEG_ASSET:-ffmpeg-n9.1-7-gb19b76de55-linux64-lgpl-shared-9.1.tar.xz}"
+# No colon in the expansion: an explicitly empty FFMPEG_SHA256 switches the
+# check off, for a build pointed at an archive of one's own with FFMPEG_URL.
+FFMPEG_SHA256="${FFMPEG_SHA256-aa4a7da5ba80ffa819dd4eed785a40a5b3e28b513d72e48670208ec8f2afbbfc}"
+FFMPEG_URL="${FFMPEG_URL:-https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/${FFMPEG_RELEASE}/${FFMPEG_ASSET}}"
 FPCALC_URL="${FPCALC_URL:-https://github.com/acoustid/chromaprint/releases/download/v1.5.1/chromaprint-fpcalc-1.5.1-linux-x86_64.tar.gz}"
 
 info() { printf '\033[1;34m[native]\033[0m %s\n' "$*"; }
@@ -91,13 +104,24 @@ fetch() {
     try_fetch "$1" "$2" || die "download failed: $1"
 }
 
-# The linux64 lgpl-shared archives BtbN publishes today, one per line. Best
-# effort: if the API call fails the original 404 is still the message that
-# matters, and this adds nothing rather than obscuring it.
-ffmpeg_on_offer() {
-    curl -fsSL "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/tags/latest" 2>/dev/null \
-        | grep -o '"name": *"ffmpeg-[^"]*linux64-lgpl-shared[^"]*\.tar\.xz"' \
-        | sed 's/.*"name": *"//; s/"$//' | sort -u
+# The pin is to bytes, not to a name: a cached copy and a fresh download are
+# both checked, and a file that does not match is removed so the next run
+# fetches it again rather than trusting it.
+verify_sha256() {
+    local file="$1" want="$2" got
+    if command -v sha256sum >/dev/null 2>&1; then
+        got="$(sha256sum "${file}" | cut -d' ' -f1)"
+    else
+        got="$(shasum -a 256 "${file}" | cut -d' ' -f1)"
+    fi
+    if [ "${got}" != "${want}" ]; then
+        rm -f "${file}"
+        die "checksum mismatch for $(basename "${file}")
+  expected ${want}
+  got      ${got}
+  The file was removed. If the pin moved, its sha256 must move with it."
+    fi
+    info "verified: $(basename "${file}")"
 }
 
 mkdir -p "${STAGE}" "${CACHE}"
@@ -173,16 +197,23 @@ find "${STAGE}/lib" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/
 
 # ---- 3) External tools ----------------------------------------------------
 mkdir -p "${STAGE}/bin"
-if ! try_fetch "${FFMPEG_URL}" "${CACHE}/ffmpeg-lgpl.tar.xz"; then
-    offer="$(ffmpeg_on_offer || true)"
+# Cached under its own name, so a moved pin never picks another archive out
+# of the cache.
+FFMPEG_ARCHIVE="${CACHE}/${FFMPEG_ASSET}"
+if ! try_fetch "${FFMPEG_URL}" "${FFMPEG_ARCHIVE}"; then
     die "download failed: ${FFMPEG_URL}
-  BtbN's 'latest' release currently offers:
-$(printf '%s\n' "${offer:-(could not list them)}" | sed 's/^/    /')
-  Move FFMPEG_BRANCH (now ${FFMPEG_BRANCH}) to one of those branches, here and in docs/THIRD-PARTY.md."
+  The pinned release (${FFMPEG_RELEASE}) is gone: month-end builds are kept
+  for two years. Pick a newer month-end autobuild-* release at
+  https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases and move
+  FFMPEG_RELEASE, FFMPEG_ASSET and FFMPEG_SHA256 in this script, with the
+  rows in docs/THIRD-PARTY.md."
+fi
+if [ -n "${FFMPEG_SHA256}" ]; then
+    verify_sha256 "${FFMPEG_ARCHIVE}" "${FFMPEG_SHA256}"
 fi
 info "extracting ffmpeg and ffprobe ..."
 rm -rf "${CACHE}/ffmpeg-x" && mkdir -p "${CACHE}/ffmpeg-x"
-tar -xJf "${CACHE}/ffmpeg-lgpl.tar.xz" -C "${CACHE}/ffmpeg-x" --strip-components=1
+tar -xJf "${FFMPEG_ARCHIVE}" -C "${CACHE}/ffmpeg-x" --strip-components=1
 cp "${CACHE}/ffmpeg-x/bin/ffmpeg" "${CACHE}/ffmpeg-x/bin/ffprobe" "${STAGE}/bin/"
 # ffplay is deliberately not copied: it needs a display and nothing here uses it.
 mkdir -p "${STAGE}/ffmpeg-lib"

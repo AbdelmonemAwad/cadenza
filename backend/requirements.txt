@@ -37,3 +37,35 @@ rapidfuzz==3.14.6
 # copyleft component to everything we ship in exchange for nothing. Arabic and
 # Latin normalisation is done by app/core/dedup.py without it.
 pillow==13.0.0
+
+# --- everything the packages above bring with them ---
+# Pinned, like the rest. Left to the resolver these changed with the day of
+# the build: the licence inventory listed starlette 1.9.0 while the package
+# carried 1.11.2, opentelemetry-api shipped for two releases without a row,
+# and Dependabot raises alerts only for what a manifest names -- an advisory
+# against starlette, urllib3 or certifi would never have appeared.
+# scripts/check-licences.py fails the build when the package would carry a
+# wheel that is not pinned here, or that docs/THIRD-PARTY.md does not list at
+# this version.
+starlette==1.11.2
+anyio==4.16.0
+idna==3.22
+certifi==2026.11.20
+h2==4.4.1
+hpack==4.2.0
+hyperframe==6.2.1
+pydantic-core==2.50.5
+annotated-types==0.8.0
+annotated-doc==0.0.7
+typing-inspection==0.4.5
+typing-extensions==4.16.0
+opentelemetry-api==1.46.2
+click==8.5.1
+cffi==2.1.1
+pycparser==3.12
+python-dotenv==1.2.5
+tzlocal==5.4.5
+audioread==3.1.0
+requests==2.34.2
+charset-normalizer==3.5.3
+urllib3==2.8.1

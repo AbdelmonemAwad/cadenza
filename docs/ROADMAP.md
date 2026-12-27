@@ -199,7 +199,11 @@ that pass covered and what it turned up.
   run, shipped the way the contributing guide says.
 - 2.12.2: the December round — Vite 6.4.6 and react-router 7.18.8 for their
   security fixes, the backend group, and a clean `npm audit`. One Pillow
-  advisory has no fix yet and does not reach the code Cadenza uses.
+  advisory has no fix yet and does not reach the code Cadenza uses. The
+  package builds again on an exact FFmpeg archive (n9.1, pinned by digest,
+  kept upstream until November 2028) where a floating branch name had broken
+  the build twice, and everything the package carries is pinned, with the
+  licence inventory checked against it on every build.
 
 ---
 
