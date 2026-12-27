@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, humanBytes, humanDuration } from '../api/client'
+import JobResult, { useJob } from '../components/JobResult'
+import PathText from '../components/PathText'
 import { useI18n, type TranslationKey } from '../i18n'
 
 type Action = 'keep' | 'quarantine' | 'skip'
@@ -37,6 +39,9 @@ export default function Duplicates() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<number | null>(null)
+  // The preview or quarantine job this page queued, followed to its result.
+  const [applyJobId, setApplyJobId] = useState<number | null>(null)
+  const applyJob = useJob(applyJobId)
 
   // Both header figures come from the server now. The saving used to be
   // added up here over the hundred groups on the page while the count beside
@@ -67,7 +72,9 @@ export default function Duplicates() {
     if (!dryRun && !confirm(t('duplicates.confirmApply'))) return
     setBusy(true); setMessage(null)
     try {
-      await api.post('/duplicates/apply', { group_ids: groupIds ?? null, dry_run: dryRun })
+      const r = await api.post<{ job_id: number }>(
+        '/duplicates/apply', { group_ids: groupIds ?? null, dry_run: dryRun })
+      setApplyJobId(r.job_id)
       setMessage(dryRun ? t('duplicates.previewStarted') : t('duplicates.applyStarted'))
     } catch (e) { setMessage((e as Error).message) } finally { setBusy(false) }
   }
@@ -107,6 +114,12 @@ export default function Duplicates() {
 
       <div className="banner">{t('duplicates.safetyNotice')}</div>
       {message && <div className="banner warn">{message}</div>}
+      {applyJob && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h3>{t('result.kindDedupApply')} #{applyJob.id}</h3>
+          <JobResult job={applyJob} />
+        </div>
+      )}
 
       <div className="toolbar">
         <select value={kind} onChange={(e) => setKind(e.target.value)} style={{ width: 260 }}>
@@ -167,7 +180,7 @@ export default function Duplicates() {
                       ))}
                     </select>
                   </td>
-                  <td className="mono truncate" title={m.path}>{m.path}</td>
+                  <td className="mono truncate" title={m.path} style={{ direction: 'ltr' }}><PathText value={m.path} /></td>
                   <td><span className={`tag ${m.lossless ? 'ok' : ''}`}>{m.codec ?? '—'}</span></td>
                   <td>{m.bitrate ? `${Math.round(m.bitrate / 1000)}k` : '—'}</td>
                   <td>{humanDuration(m.duration)}</td>

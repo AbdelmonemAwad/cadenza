@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, humanBytes, humanDuration } from '../api/client'
+import JobResult, { isFinished, useJob } from '../components/JobResult'
+import PathText from '../components/PathText'
 import { useI18n } from '../i18n'
 
 type Track = {
@@ -32,6 +34,11 @@ export default function Library() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [incompleteCount, setIncompleteCount] = useState<number | null>(null)
+  // The enrichment job this page queued, followed to its result. The page
+  // used to say "Queued as job #N" and nothing more, about a job that
+  // writes tags into hundreds of files (#116).
+  const [enrichJobId, setEnrichJobId] = useState<number | null>(null)
+  const enrichJob = useJob(enrichJobId)
   const [enrich, setEnrich] = useState({
     incompleteOnly: true, limit: 500, overwrite: false,
     artwork: true, lyrics: true, minConfidence: 0.55,
@@ -67,7 +74,7 @@ export default function Library() {
         overwrite: enrich.overwrite, artwork: enrich.artwork, lyrics: enrich.lyrics,
         min_confidence: enrich.minConfidence, dry_run: dryRun,
       })
-      setMessage(t('jobs.runQueued', { id: r.job_id }))
+      setEnrichJobId(r.job_id)
     } catch (e) {
       setMessage((e as Error).message)
     } finally {
@@ -154,13 +161,13 @@ export default function Library() {
               {t('library.enrichLyrics')}
             </label>
           </div>
-          <div className="grid cols-2">
-            <label className="field">
+          <div style={{ display: 'flex', gap: 12 }}>
+            <label className="field" style={{ flex: 1, minWidth: 0 }}>
               <span>{t('library.enrichLimit')}</span>
               <input type="number" min={1} max={5000} value={enrich.limit}
                 onChange={(e) => setEnrich({ ...enrich, limit: Math.max(1, Number(e.target.value) || 1) })} />
             </label>
-            <label className="field">
+            <label className="field" style={{ flex: 1, minWidth: 0 }}>
               <span>{t('library.enrichMinConfidence')}</span>
               <input type="number" min={0.3} max={1} step={0.05} value={enrich.minConfidence}
                 onChange={(e) => setEnrich({ ...enrich, minConfidence: Number(e.target.value) || 0.55 })} />
@@ -176,6 +183,17 @@ export default function Library() {
           </button>
         </div>
       </div>
+
+      {enrichJob && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h3>{t('result.kindEnrich')} #{enrichJob.id}</h3>
+          <JobResult job={enrichJob} />
+          {isFinished(enrichJob) && enrichJob.state === 'done' && !enrichJob.dry_run
+            && Number(enrichJob.result?.applied ?? 0) > 0 && (
+            <div className="banner" style={{ marginTop: 12 }}>{t('library.enrichRescanNote')}</div>
+          )}
+        </div>
+      )}
 
       <div className="toolbar">
         <input type="text" placeholder={t('library.searchPlaceholder')} value={query}
@@ -262,7 +280,7 @@ export default function Library() {
               {t('app.close')}
             </button>
           </div>
-          <p className="mono truncate" title={selected.path}>{selected.path}</p>
+          <p className="mono truncate" title={selected.path} style={{ direction: 'ltr' }}><PathText value={selected.path} /></p>
 
           {busy && <div className="empty">{t('library.lookupRunning')}</div>}
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api/client'
+import { api, ltr } from '../api/client'
 import { useI18n } from '../i18n'
+import PathText from '../components/PathText'
 
 type Category = { key: string; what: string; detail: string }
 type Item = {
@@ -19,7 +20,7 @@ function bytes(value: number): string {
   if (!value) return '—'
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
   const i = Math.min(units.length - 1, Math.floor(Math.log(value) / Math.log(1024)))
-  return `${(value / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`
+  return ltr(`${(value / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`)
 }
 
 /**
@@ -157,7 +158,7 @@ export default function Cleanup() {
                       <tr key={item.path}>
                         <td className="mono truncate" style={{ maxWidth: 460,
                           direction: 'ltr' }} title={item.path}>
-                          {item.path}
+                          <PathText value={item.path} />
                         </td>
                         <td className="muted" style={{ fontSize: 12 }}>{item.reason}</td>
                         <td className="mono">

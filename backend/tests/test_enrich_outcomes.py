@@ -62,6 +62,8 @@ class _Outcome:
     error: str | None = None
     unmatched: bool = False
     reason: str | None = None
+    reason_code: str | None = None
+    best_guess: dict | None = None
 
 
 async def test_the_job_counts_unmatched_apart_from_failed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -100,9 +102,11 @@ async def test_the_job_counts_unmatched_apart_from_failed(monkeypatch: pytest.Mo
         ["no confident match (0.20 < 0.55)", "no confident match (0.00 < 0.55)"]
     assert "AcoustID" in out.get("hint", ""), \
         "most tracks unmatched and no AcoustID key: the result should say what would help"
+    assert out.get("hint_code") == "acoustid_key", "the interface translates by this code"
     # What the job row records as failed: the real error alone.
     assert _outcome(out) == (1, 1)
 
     monkeypatch.setattr(get_settings(), "acoustid_api_key", "present")
     out = await handle_enrich(0, {"track_ids": ids, "limit": 10}, True, runner)
     assert "hint" not in out, "the hint only makes sense while there is no AcoustID key"
+    assert "hint_code" not in out

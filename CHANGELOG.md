@@ -4,6 +4,42 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.13.0] - 2026-12-27
+
+### Added
+
+- **Every job says what it did, where you started it.** The Jobs page printed
+  a result as raw JSON — a few hundred lines for an enrichment — and Library
+  and Duplicates said "queued" and nothing more. A shared result view now
+  renders every kind of job in words and tables: what a scan found, what an
+  enrichment wrote to which track and from which value, what moved, what was
+  converted, what went to quarantine, what failed and why. Library follows
+  the enrichment it queued and Duplicates the quarantine job, the way
+  Organize and Convert already did; the Jobs page shows the same view for any
+  job, with readable names for job kinds and states, and the stored JSON one
+  click away. (#116)
+- **Enrichment says why a track was not identified.** 235 of 481 tracks once
+  came back with the same sentence, "no confident match (0.00 < 0.55)". They
+  are three situations with three remedies, and the result now counts them
+  apart: the file has no title tag and an unknown fingerprint, so nothing
+  could be asked by name; it was asked for and nothing was found; or
+  candidates came back below the threshold — and for those the best guess is
+  kept with its confidence, so the threshold can be judged instead of
+  guessed. (#116)
+
+### Fixed
+
+- **Arabic paths read in the right order.** A path with Arabic folders was
+  laid out right to left as one piece, so `عمرو دياب/2003 - أكتر واحد/03 -
+  Song.mp3` showed its year and track number moved between folders — in the
+  plan of a move, in the activity log, everywhere a path is printed. Each
+  part of a path is now isolated and the path always reads from its root.
+  Sizes such as "2.0 KB" no longer flip to "KB 2.0" inside Arabic text, and a
+  file name in the Jobs table keeps its order.
+- The Library page no longer scrolls sideways: two fields of the enrichment
+  panel were wider than their column.
+- Organize and Convert show the reason a job failed, not the word "failed".
+
 ## [2.12.2] - 2026-12-27
 
 ### Security

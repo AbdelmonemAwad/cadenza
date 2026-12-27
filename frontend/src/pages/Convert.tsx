@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, humanBytes } from '../api/client'
+import PathText from '../components/PathText'
 import { useI18n, type TranslationKey } from '../i18n'
 
 type Preset = {
@@ -28,7 +29,7 @@ type ConvertResult = {
 }
 type JobRow = {
   id: number; state: string; dry_run: boolean; processed: number; total: number
-  result: ConvertResult | null; error: string | null
+  result: ConvertResult | null; message: string | null
 }
 
 type Scope =
@@ -255,7 +256,7 @@ export default function Convert() {
 
       {job && finished && job.state !== 'done' && (
         <div className="card" style={{ marginBottom: 16 }}>
-          <div className="banner danger">{job.error ?? job.state}</div>
+          <div className="banner danger">{job.message ?? job.state}</div>
         </div>
       )}
 
@@ -293,7 +294,7 @@ export default function Convert() {
               <tbody>
                 {result.items.filter((i) => !i.ok && !i.skipped_reason).slice(0, 20).map((i) => (
                   <tr key={i.src}>
-                    <td className="mono truncate" title={i.src} style={{ direction: 'ltr' }}>{i.src}</td>
+                    <td className="mono truncate" title={i.src} style={{ direction: 'ltr' }}><PathText value={i.src} /></td>
                     <td className="muted">{i.error ?? '—'}</td>
                   </tr>
                 ))}
@@ -371,7 +372,7 @@ export default function Convert() {
             <tbody>
               {candidates.slice(0, 100).map((c) => (
                 <tr key={c.track_id}>
-                  <td className="mono truncate" title={c.path}>{c.path}</td>
+                  <td className="mono truncate" title={c.path} style={{ direction: 'ltr' }}><PathText value={c.path} /></td>
                   <td><span className="tag">{c.codec ?? '—'}</span></td>
                   <td>{c.bitrate ? `${Math.round(c.bitrate / 1000)}k` : '—'}</td>
                   <td className="muted">{humanBytes(c.size_bytes)}</td>

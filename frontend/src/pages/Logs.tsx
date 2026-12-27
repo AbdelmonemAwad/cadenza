@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { api } from '../api/client'
+import PathText from '../components/PathText'
 import { useI18n, type TranslationKey } from '../i18n'
 
 type Row = {
@@ -89,10 +90,10 @@ export default function Logs() {
                   <td className="muted mono">{d(row.ts)}</td>
                   <td><span className={`tag ${LEVEL_TAG[row.level] ?? ''}`}>{row.action}</span></td>
                   <td className="mono truncate" style={{ maxWidth: 320 }} title={row.src ?? ''}>
-                    {row.src ?? '—'}
+                    {row.src ? <PathText value={row.src} /> : '—'}
                   </td>
                   <td className="mono truncate" style={{ maxWidth: 320 }} title={row.dst ?? ''}>
-                    {row.dst ?? '—'}
+                    {row.dst ? <PathText value={row.dst} /> : '—'}
                   </td>
                   <td className="mono">{row.job_id ?? '—'}</td>
                   <td>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, humanBytes } from '../api/client'
 import { useI18n } from '../i18n'
+import PathText from '../components/PathText'
 
 type Item = {
   id: number; original_path: string; quarantine_path: string
@@ -87,7 +88,7 @@ export default function Quarantine() {
               {items.map((item) => (
                 <tr key={item.id}>
                   <td className="mono truncate" style={{ maxWidth: 460 }}
-                    title={item.original_path}>{item.original_path}</td>
+                    title={item.original_path}><PathText value={item.original_path} /></td>
                   <td><span className="tag">{item.reason}</span></td>
                   <td className="muted">{humanBytes(item.size_bytes)}</td>
                   <td className="muted">{d(item.moved_at)}</td>

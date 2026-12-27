@@ -587,6 +587,7 @@ async def handle_enrich(job_id: int, params: dict, dry_run: bool,
     limit = int(params.get("limit", 500))
     results: list[dict] = []
     applied = skipped = failed = unmatched = 0
+    unmatched_reasons: dict[str, int] = {}
 
     async with session_scope() as s:
         stmt = select(Track).where(Track.status == TrackStatus.ACTIVE)
@@ -627,6 +628,8 @@ async def handle_enrich(job_id: int, params: dict, dry_run: bool,
                     # not an error: 234 of 300 on a real library once read
                     # as "234 failed" in red when nothing had failed at all.
                     unmatched += 1
+                    code = r.reason_code or "low_confidence"
+                    unmatched_reasons[code] = unmatched_reasons.get(code, 0) + 1
                 elif r.applied or (dry_run and r.changed_fields):
                     applied += 1
                 else:
@@ -638,6 +641,7 @@ async def handle_enrich(job_id: int, params: dict, dry_run: bool,
                     "sources": r.field_sources, "conflicts": r.conflicts,
                     "artwork": r.artwork, "lyrics": r.lyrics, "error": r.error,
                     "unmatched": r.unmatched, "reason": r.reason,
+                    "reason_code": r.reason_code, "best_guess": r.best_guess,
                 })
                 if i % 5 == 0:
                     await runner.progress(job_id, i, total, t.filename)
@@ -646,10 +650,16 @@ async def handle_enrich(job_id: int, params: dict, dry_run: bool,
 
     out = {"dry_run": dry_run, "processed": len(results), "applied": applied,
            "unmatched": unmatched, "skipped": skipped, "failed": failed,
+           # The three situations behind "unmatched", counted apart: they have
+           # different remedies, and one number hid which one a library had.
+           "unmatched_reasons": unmatched_reasons,
            "items": results[:300]}
     # The tracks a name lookup cannot place are exactly the ones a fingerprint
     # can. Said here, next to the number, rather than in a document.
     if unmatched > applied and not get_settings().acoustid_api_key:
+        # The code is what the interface translates; the sentence stays for
+        # anyone reading the result through the API.
+        out["hint_code"] = "acoustid_key"
         out["hint"] = ("Most of these could not be identified by name. A free AcoustID "
                        "key identifies a recording from its audio; add it under "
                        "Settings -> Provider API keys and run this again.")
