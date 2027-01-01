@@ -1,14 +1,14 @@
-fastapi==0.165.0
+fastapi==0.170.2
 # Not uvicorn[standard]: that extra pulls uvloop, httptools, watchfiles and
 # PyYAML, four compiled wheels the app never uses -- uvloop alone is the
 # largest package in the tree. websockets IS needed: jobs.py declares a
 # /jobs/stream websocket and the UI connects to it, so it is pinned directly.
-uvicorn==0.54.0
+uvicorn==0.58.0
 websockets==17.4
 h11==0.16.0
 pydantic==2.14.4
-pydantic-settings==2.16.3
-sqlalchemy==2.1.9
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
 aiosqlite==0.22.1
 greenlet==3.5.6
 
@@ -26,12 +26,12 @@ tenacity==9.2.1
 
 # --- Apple Music developer token (ES256) ---
 pyjwt[crypto]==2.15.1
-cryptography==50.0.2
+cryptography==51.0.1
 
 # --- scheduling and utilities ---
-apscheduler==3.11.3
-python-multipart==0.0.34
-rapidfuzz==3.14.6
+apscheduler==3.11.4
+python-multipart==0.0.37
+rapidfuzz==4.0.1
 # Unidecode is deliberately NOT here. It is GPL-2.0-or-later, this project is
 # MIT, and it was never imported anywhere in the codebase -- so it added a
 # copyleft component to everything we ship in exchange for nothing. Arabic and
@@ -55,7 +55,7 @@ h2==4.4.1
 hpack==4.2.0
 hyperframe==6.2.1
 pydantic-core==2.50.5
-annotated-types==0.8.0
+annotated-types==0.9.0
 annotated-doc==0.0.7
 typing-inspection==0.4.5
 typing-extensions==4.16.0
